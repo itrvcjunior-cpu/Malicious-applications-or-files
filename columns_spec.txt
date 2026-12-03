@@ -1,0 +1,61 @@
+Source Port|source_port|หมายเลขพอร์ต|พอร์ตต้นทางของโฟลว์
+Destination Port|destination_port|หมายเลขพอร์ต|พอร์ตปลายทางของโฟลว์
+Protocol|protocol|รหัส|โปรโตคอลชั้นขนส่ง: 6 = TCP, 17 = UDP
+Flow Duration|flow_duration|ไมโครวินาที|ระยะเวลาของโฟลว์
+Total Fwd Packets|total_fwd_packets|แพ็กเก็ต|จำนวนแพ็กเก็ตทิศไปข้างหน้า
+Total Backward Packets|total_bwd_packets|แพ็กเก็ต|จำนวนแพ็กเก็ตทิศย้อนกลับ
+Total Length of Fwd Packets|total_fwd_packet_length|ไบต์|ความยาวรวมของแพ็กเก็ตทิศไปข้างหน้า
+Total Length of Bwd Packets|total_bwd_packet_length|ไบต์|ความยาวรวมของแพ็กเก็ตทิศย้อนกลับ
+Fwd Packet Length Max|fwd_packet_length_max|ไบต์|ความยาวแพ็กเก็ตสูงสุด ทิศไปข้างหน้า
+Fwd Packet Length Min|fwd_packet_length_min|ไบต์|ความยาวแพ็กเก็ตต่ำสุด ทิศไปข้างหน้า
+Fwd Packet Length Mean|fwd_packet_length_mean|ไบต์|ความยาวแพ็กเก็ตเฉลี่ย ทิศไปข้างหน้า
+Fwd Packet Length Std|fwd_packet_length_std|ไบต์|ส่วนเบี่ยงเบนมาตรฐานของความยาวแพ็กเก็ต ทิศไปข้างหน้า
+Bwd Packet Length Max|bwd_packet_length_max|ไบต์|ความยาวแพ็กเก็ตสูงสุด ทิศย้อนกลับ
+Bwd Packet Length Min|bwd_packet_length_min|ไบต์|ความยาวแพ็กเก็ตต่ำสุด ทิศย้อนกลับ
+Bwd Packet Length Mean|bwd_packet_length_mean|ไบต์|ความยาวแพ็กเก็ตเฉลี่ย ทิศย้อนกลับ
+Bwd Packet Length Std|bwd_packet_length_std|ไบต์|ส่วนเบี่ยงเบนมาตรฐานของความยาวแพ็กเก็ต ทิศย้อนกลับ
+Flow Bytes/s|flow_bytes_per_s|ไบต์/วินาที|อัตราข้อมูลของโฟลว์
+Flow Packets/s|flow_packets_per_s|แพ็กเก็ต/วินาที|อัตราแพ็กเก็ตของโฟลว์
+Flow IAT Mean|flow_iat_mean|ไมโครวินาที|ช่วงเวลาระหว่างแพ็กเก็ต (IAT) เฉลี่ยของโฟลว์
+Flow IAT Std|flow_iat_std|ไมโครวินาที|ส่วนเบี่ยงเบนมาตรฐานของ IAT ของโฟลว์
+Flow IAT Max|flow_iat_max|ไมโครวินาที|IAT สูงสุดของโฟลว์
+Flow IAT Min|flow_iat_min|ไมโครวินาที|IAT ต่ำสุดของโฟลว์
+Fwd IAT Total|fwd_iat_total|ไมโครวินาที|ผลรวม IAT ทิศไปข้างหน้า
+Fwd IAT Mean|fwd_iat_mean|ไมโครวินาที|IAT เฉลี่ย ทิศไปข้างหน้า
+Fwd IAT Std|fwd_iat_std|ไมโครวินาที|ส่วนเบี่ยงเบนมาตรฐานของ IAT ทิศไปข้างหน้า
+Fwd IAT Max|fwd_iat_max|ไมโครวินาที|IAT สูงสุด ทิศไปข้างหน้า
+Fwd IAT Min|fwd_iat_min|ไมโครวินาที|IAT ต่ำสุด ทิศไปข้างหน้า
+Bwd IAT Total|bwd_iat_total|ไมโครวินาที|ผลรวม IAT ทิศย้อนกลับ
+Bwd IAT Mean|bwd_iat_mean|ไมโครวินาที|IAT เฉลี่ย ทิศย้อนกลับ
+Bwd IAT Std|bwd_iat_std|ไมโครวินาที|ส่วนเบี่ยงเบนมาตรฐานของ IAT ทิศย้อนกลับ
+Bwd IAT Max|bwd_iat_max|ไมโครวินาที|IAT สูงสุด ทิศย้อนกลับ
+Bwd IAT Min|bwd_iat_min|ไมโครวินาที|IAT ต่ำสุด ทิศย้อนกลับ
+Fwd PSH Flags|fwd_psh_flags|ตัวบ่งชี้/จำนวน|แฟล็ก PSH ทิศไปข้างหน้า (ในข้อมูลต้นฉบับมีค่าตรงกับ SYN Flag Count ทุกแถวที่สมบูรณ์)
+Fwd Header Length|fwd_header_length|ไบต์|ความยาวส่วนหัวรวม ทิศไปข้างหน้า
+Bwd Header Length|bwd_header_length|ไบต์|ความยาวส่วนหัวรวม ทิศย้อนกลับ
+Fwd Packets/s|fwd_packets_per_s|แพ็กเก็ต/วินาที|อัตราแพ็กเก็ตทิศไปข้างหน้า
+Bwd Packets/s|bwd_packets_per_s|แพ็กเก็ต/วินาที|อัตราแพ็กเก็ตทิศย้อนกลับ
+Min Packet Length|packet_length_min|ไบต์|ความยาวแพ็กเก็ตต่ำสุดของโฟลว์
+Max Packet Length|packet_length_max|ไบต์|ความยาวแพ็กเก็ตสูงสุดของโฟลว์
+Packet Length Mean|packet_length_mean|ไบต์|ความยาวแพ็กเก็ตเฉลี่ยของโฟลว์
+Packet Length Std|packet_length_std|ไบต์|ส่วนเบี่ยงเบนมาตรฐานของความยาวแพ็กเก็ต
+Packet Length Variance|packet_length_variance|ไบต์ยกกำลังสอง|ความแปรปรวนของความยาวแพ็กเก็ต
+FIN Flag Count|fin_flag_count|ตัวบ่งชี้/จำนวน|ค่าแฟล็ก FIN ของโฟลว์
+PSH Flag Count|psh_flag_count|ตัวบ่งชี้/จำนวน|ค่าแฟล็ก PSH ของโฟลว์
+ACK Flag Count|ack_flag_count|ตัวบ่งชี้/จำนวน|ค่าแฟล็ก ACK ของโฟลว์
+URG Flag Count|urg_flag_count|ตัวบ่งชี้/จำนวน|ค่าแฟล็ก URG ของโฟลว์
+Down/Up Ratio|down_up_ratio|อัตราส่วน|อัตราส่วนปริมาณฝั่งดาวน์โหลดต่อฝั่งอัปโหลด
+Average Packet Size|average_packet_size|ไบต์|ขนาดแพ็กเก็ตเฉลี่ย
+Init_Win_bytes_forward|init_win_bytes_fwd|ไบต์|ขนาด TCP window เริ่มต้น ทิศไปข้างหน้า (-1 = ไม่มีค่า, เป็นการตีความ)
+Init_Win_bytes_backward|init_win_bytes_bwd|ไบต์|ขนาด TCP window เริ่มต้น ทิศย้อนกลับ (-1 = ไม่มีค่า, เป็นการตีความ)
+act_data_pkt_fwd|fwd_act_data_packets|แพ็กเก็ต|จำนวนแพ็กเก็ตที่มีข้อมูล (payload) ทิศไปข้างหน้า
+min_seg_size_forward|fwd_min_segment_size|ไบต์|ค่า segment size ต่ำสุดที่ CICFlowMeter บันทึก ทิศไปข้างหน้า
+Active Mean|active_mean|ไมโครวินาที|เวลาเฉลี่ยที่โฟลว์อยู่ในสถานะ active ก่อนว่าง
+Active Std|active_std|ไมโครวินาที|ส่วนเบี่ยงเบนมาตรฐานของเวลา active
+Active Max|active_max|ไมโครวินาที|เวลา active สูงสุด
+Active Min|active_min|ไมโครวินาที|เวลา active ต่ำสุด
+Idle Mean|idle_mean|ไมโครวินาที|เวลาเฉลี่ยที่โฟลว์ว่างก่อนกลับมา active
+Idle Std|idle_std|ไมโครวินาที|ส่วนเบี่ยงเบนมาตรฐานของเวลาว่าง
+Idle Max|idle_max|ไมโครวินาที|เวลาว่างสูงสุด
+Idle Min|idle_min|ไมโครวินาที|เวลาว่างต่ำสุด
+Label|label|หมวดหมู่|คลาสเป้าหมาย: Android_Adware, Android_Scareware, Android_SMS_Malware, Benign

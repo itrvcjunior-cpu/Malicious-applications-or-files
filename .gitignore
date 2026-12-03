@@ -1,0 +1,6 @@
+# large data files (GitHub rejects files over 100 MB)
+8 Android Malware Detection/*.csv
+processed/android_malware.csv
+processed/android_malware_model.csv
+archive/
+*.log

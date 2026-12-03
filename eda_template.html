@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>รายงานสำรวจข้อมูล Android Malware</title>
+<style>
+:root{color-scheme:light;--page:#f9f9f9;--surface:#fff;--ink:#191919;--ink2:#666;--grid:#e7e7e7;--axis:#c2c2c2;--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--pos:#257de0;--neg:#ec4647;--mid:#efefef}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--page:#0b0b0b;--surface:#191919;--ink:#efefef;--ink2:#9c9c9c;--grid:#303030;--axis:#474747;--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--pos:#338ced;--neg:#eb6263;--mid:#383838}}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.65 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:980px;margin:auto;padding:24px 16px 64px}
+section{background:var(--surface);border:1px solid var(--grid);border-radius:8px;padding:8px 20px 20px;margin-top:20px}
+h1{margin:0}h2{font-size:19px}h3{font-size:15px;margin-bottom:4px}
+p.note{color:var(--ink2);font-size:13px}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{fill:var(--ink2);font-size:12px}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{border-bottom:1px solid var(--grid);padding:4px 8px;text-align:right}th:first-child,td:first-child{text-align:left}
+.scroll{overflow-x:auto}
+.tiles{display:flex;gap:12px;flex-wrap:wrap}.tile{flex:1;min-width:150px;border:1px solid var(--grid);border-radius:8px;padding:10px 14px}.tile b{display:block;font-size:26px}
+.legend span{margin-right:16px;font-size:13px}.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
+select{font:inherit;background:var(--surface);color:var(--ink);border:1px solid var(--axis);border-radius:6px;padding:4px 8px}
+#tip{position:fixed;display:none;pointer-events:none;background:var(--ink);color:var(--surface);padding:5px 9px;border-radius:5px;font-size:12px;white-space:pre;z-index:9}
+</style>
+</head>
+<body>
+<main>
+<h1>รายงานสำรวจข้อมูล Android Malware</h1>
+<p class="note">ข้อมูลหลังทำความสะอาด (processed/android_malware.csv) ส่วนแนวโน้มตามวันที่ใช้ไฟล์ต้นฉบับ</p>
+
+<section>
+<h2>ข้อค้นพบหลัก</h2>
+<ul>
+<li><b>ตัวแปรเดี่ยวแยกคลาสได้น้อยมาก</b> ตัวแปรที่ดีที่สุดอธิบายความไม่แน่นอนของ label ได้เพียงราว 1.2% และการกระจายของทั้ง 4 คลาสซ้อนทับกันมาก</li>
+<li><b>แนวโน้มตามเวลาสะท้อนตารางการเก็บข้อมูล</b> ไม่ใช่แนวโน้มการระบาดของมัลแวร์ เพราะแต่ละคลาสถูกเก็บคนละช่วงวันเป็นส่วนใหญ่</li>
+<li><b>ข้อมูลเบ้ขวาและมีหางยาว</b> เกณฑ์ IQR จึงชี้ค่าผิดปกติได้เกิน 20% ในบางตัวแปร ซึ่งไม่ได้แปลว่าเป็นข้อมูลผิด</li>
+<li><b>มีตัวแปรซ้ำซ้อนจำนวนมาก</b> พบคู่ที่ |ρ| ≥ 0.95 อยู่ <span id="nhigh"></span> คู่</li>
+</ul>
+<div class="tiles" id="tiles"></div>
+</section>
+
+<section>
+<h2>1. สัดส่วนคลาส</h2>
+<div id="classes"></div>
+<p class="note">Adware มีมากกว่า Benign ประมาณ 6 เท่า</p>
+</section>
+
+<section>
+<h2>2. แนวโน้มตามวันที่เก็บข้อมูล (มิ.ย.–ส.ค. 2017)</h2>
+<div id="trend"></div>
+<p class="note">จำนวนแถวต่อวันจากไฟล์ต้นฉบับ (ก่อนทำความสะอาด เฉพาะแถวที่อ่านวันที่ได้) แกนนอนแสดงเฉพาะวันที่มีข้อมูล ระยะห่างจึงไม่ตามปฏิทิน แต่ละกราฟใช้สเกลแกนตั้งเดียวกัน ไม่วิเคราะห์รายชั่วโมง เพราะเวลาในต้นฉบับไม่มี AM/PM</p>
+</section>
+
+<section>
+<h2>3. โปรโตคอลและพอร์ตปลายทาง</h2>
+<div class="legend" id="legend"></div>
+<h3>สัดส่วนคลาสในแต่ละโปรโตคอล</h3><div id="proto"></div>
+<h3>สัดส่วนคลาสใน 8 พอร์ตปลายทางที่พบบ่อยที่สุด</h3><div id="ports"></div>
+<div class="scroll" id="porttable"></div>
+<p class="note">TCP คิดเป็นราว 78% ของข้อมูล และพอร์ต 443, 80, 53 รวมกันราว 87% ส่วนพอร์ต 7017 พบเฉพาะ Adware และพอร์ต 9999 เกือบทั้งหมดเป็น Adware อาจเป็นลักษณะเฉพาะของตัวอย่างที่เก็บมา</p>
+</section>
+
+<section>
+<h2>4. การกระจายของตัวแปรแยกตามคลาส</h2>
+<label>ตัวแปร <select id="pick"></select></label>
+<div id="box"></div>
+<div class="scroll" id="boxtable"></div>
+<p class="note">เส้น = เปอร์เซ็นไทล์ที่ 5–95, กล่อง = ควอร์ไทล์ที่ 1–3, ขีด = มัธยฐาน แกนนอนเป็นสเกลลอการิทึมของ (ค่า + 2) เพื่อให้แสดงค่า -1 และ 0 ได้</p>
+</section>
+
+<section>
+<h2>5. ค่าผิดปกติ (เกณฑ์ 1.5 × IQR)</h2>
+<div id="out"></div>
+<h3>15 ตัวแปรที่มีสัดส่วนค่านอกเกณฑ์สูงสุด</h3>
+<div class="scroll" id="outtable"></div>
+<p class="note">มี <span id="iqr0"></span> ตัวแปรที่ IQR = 0 (ค่าส่วนใหญ่เท่ากัน) ทำให้ค่าอื่นทั้งหมดถูกนับว่านอกเกณฑ์ จึงไม่ควรลบแถวตามเกณฑ์นี้โดยอัตโนมัติ รายละเอียดทุกตัวแปรอยู่ใน outliers_iqr.csv</p>
+</section>
+
+<section>
+<h2>6. ความสัมพันธ์ระหว่างตัวแปร (Spearman ρ)</h2>
+<div id="heat"></div>
+<p class="note">น้ำเงิน = สัมพันธ์ทางบวก, แดง = ทางลบ, เทา = ใกล้ศูนย์ ชี้ที่ช่องเพื่อดูชื่อตัวแปรและค่า ลำดับตัวแปรตรงกับลำดับคอลัมน์ในไฟล์</p>
+<h3>คู่ที่สัมพันธ์กันสูง (|ρ| ≥ 0.95)</h3>
+<div class="scroll" id="hightable" style="max-height:320px;overflow:auto"></div>
+<p class="note">ถ้าเก็บตัวแปรแบบ greedy ตามลำดับคอลัมน์ โดยตัดตัวที่ |ρ| ≥ 0.95 กับตัวที่เก็บแล้ว จะเหลือ <span id="nkeep"></span> จาก <span id="ntot"></span> ตัวแปร</p>
+</section>
+
+<section>
+<h2>7. ความสัมพันธ์ระหว่างตัวแปรกับคลาส</h2>
+<div id="mi"></div>
+<p class="note">Mutual information คิดเป็น % ของ entropy ของ label (100% = ทำนายคลาสได้สมบูรณ์) คำนวณทีละตัวแปรโดยแบ่งช่วงตามควอนไทล์ จึงไม่สะท้อนผลร่วมกันของหลายตัวแปร และไม่ได้บอกว่าโมเดลจะแม่นเท่าใด</p>
+</section>
+
+<section>
+<h2>8. ข้อเสนอแนะสำหรับขั้นสร้างโมเดล</h2>
+<ol>
+<li>เริ่มด้วยโมเดลแบบต้นไม้ (Random Forest, Gradient Boosting) ซึ่งรองรับข้อมูลเบ้และผลร่วมระหว่างตัวแปรได้ และเทียบกับ baseline ที่ทายคลาสใหญ่สุด (accuracy ราว 43%)</li>
+<li>วัดผลด้วย macro-F1 และ confusion matrix และลองใช้ class weight</li>
+<li>โมเดลที่ไวต่อสเกลควรใช้ log transform หรือ RobustScaler และตัดตัวแปรที่ซ้ำซ้อน</li>
+<li>เปรียบเทียบผลแบบมีและไม่มีพอร์ต เพื่อดูว่าโมเดลพึ่งลักษณะเฉพาะของการเก็บข้อมูลหรือไม่ (ถ้าตัดพอร์ต ต้องตัดแถวซ้ำใหม่)</li>
+<li>ถ้าผลต่อโฟลว์ไม่ดีพอ ให้พิจารณาสรุป feature ระดับแอปหรือช่วงเวลาจากข้อมูลต้นฉบับ</li>
+</ol>
+</section>
+</main>
+<div id="tip"></div>
+<script>
+const D = __DATA__;
+const CL = ['Adware','Scareware','SMS Malware','Benign'], COL = ['var(--s1)','var(--s2)','var(--s3)','var(--s4)'];
+const $ = id => document.getElementById(id);
+const fmt = v => v == null ? '-' : Number(v).toLocaleString('en-US', {maximumFractionDigits: Math.abs(v) < 100 ? 2 : 0});
+const tipAttr = t => `data-tip="${t}"`;
+const svg = (w, h, body) => `<svg viewBox="0 0 ${w} ${h}" role="img">${body}</svg>`;
+const table = (head, rows) => `<table><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;
+const bar = (x, y, w, h, fill, tip) => { const r = Math.min(4, w, h / 2); return `<path d="M${x},${y}h${w - r}q${r},0 ${r},${r}v${h - 2 * r}q0,${r} ${-r},${r}h${-(w - r)}z" fill="${fill}" ${tipAttr(tip)}/>`; };
+function hbars(items, unit, max) {
+  max = max || Math.max(...items.map(i => i.v));
+  return svg(940, items.length * 26, items.map((it, i) => { const y = i * 26 + 4, w = Math.max(1, it.v / max * 600);
+    return `<text x="232" y="${y + 13}" text-anchor="end">${it.n}</text>${bar(240, y, w, 17, 'var(--s1)', it.n + ': ' + it.label + unit)}<text x="${248 + w}" y="${y + 13}">${it.label}${unit}</text>`; }).join(''));
+}
+
+$('tiles').innerHTML = [[fmt(D.rows), 'แถว (โฟลว์)'], [D.features.length, 'ตัวแปรเชิงตัวเลข'], [4, 'คลาส'], [D.days.length, 'วันที่มีการเก็บข้อมูล']].map(t => `<div class="tile"><b>${t[0]}</b>${t[1]}</div>`).join('');
+$('nhigh').textContent = D.high.length;
+$('classes').innerHTML = hbars(D.counts.map((c, i) => ({n: CL[i], v: c, label: fmt(c) + ' (' + (100 * c / D.rows).toFixed(1) + '%)'})), '');
+
+const dmax = Math.max(...D.days.flatMap(d => d.counts)), step = 880 / D.days.length;
+$('trend').innerHTML = CL.map((name, c) => `<h3>${name}</h3>` + svg(940, 112,
+  [0, .5, 1].map(f => `<line x1="52" x2="932" y1="${90 - f * 80}" y2="${90 - f * 80}" stroke="var(--grid)"/><text x="46" y="${94 - f * 80}" text-anchor="end">${fmt(Math.round(dmax * f / 1000))}k</text>`).join('') +
+  D.days.map((d, i) => { const h = d.counts[c] / dmax * 80, x = 52 + i * step + 6, w = step - 12, r = Math.min(4, h);
+    return (h > 0 ? `<path d="M${x},90v${-(h - r)}q0,${-r} ${r},${-r}h${w - 2 * r}q${r},0 ${r},${r}v${h - r}z" fill="var(--s1)"/>` : '') +
+      `<rect x="${x - 6}" y="0" width="${step}" height="92" fill="transparent" ${tipAttr(d.day + ': ' + fmt(d.counts[c]) + ' แถว')}/><text x="${x + w / 2}" y="108" text-anchor="middle">${d.day.slice(8)}/${d.day.slice(5, 7)}</text>`; }).join(''))).join('');
+
+$('legend').innerHTML = CL.map((n, i) => `<span><i style="background:${COL[i]}"></i>${n}</span>`).join('');
+function stacked(rows, label) {
+  return svg(940, rows.length * 28, rows.map((r, k) => { const t = r.counts.reduce((a, b) => a + b, 0); let x = 150; const y = k * 28 + 4;
+    return `<text x="142" y="${y + 14}" text-anchor="end">${label(r.value)} (n=${fmt(t)})</text>` + r.counts.map((c, i) => { const w = c / t * 780, s = c ? `<rect x="${x}" y="${y}" width="${Math.max(0, w - 2)}" height="19" fill="${COL[i]}" ${tipAttr(label(r.value) + ' · ' + CL[i] + ': ' + fmt(c) + ' (' + (100 * c / t).toFixed(1) + '%)')}/>` : ''; x += w; return s; }).join(''); }).join(''));
+}
+const pname = v => v == 6 ? 'TCP' : 'UDP', port = v => 'พอร์ต ' + v;
+$('proto').innerHTML = stacked(D.protocol, pname);
+$('ports').innerHTML = stacked(D.ports, port);
+$('porttable').innerHTML = table(['กลุ่ม', ...CL], [...D.protocol.map(r => [pname(r.value), ...r.counts.map(fmt)]), ...D.ports.map(r => [port(r.value), ...r.counts.map(fmt)])]);
+
+$('pick').innerHTML = D.features.map(f => `<option>${f.name}</option>`).join('');
+function box(name) {
+  const f = D.features.find(x => x.name === name), tr = v => Math.log10(Math.max(v, -1) + 2);
+  const hi = Math.max(...f.box.map(b => tr(b[4])), 1), X = v => 130 + tr(v) / hi * 780;
+  const ticks = [-1, 0, 10, 100, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9].filter(v => tr(v) <= hi && (v > 0 || f.box.some(b => b[0] <= 0)));
+  $('box').innerHTML = svg(940, 170, ticks.map(v => `<line x1="${X(v)}" x2="${X(v)}" y1="4" y2="146" stroke="var(--grid)"/><text x="${X(v)}" y="164" text-anchor="middle">${v >= 1e6 ? v / 1e6 + 'M' : v >= 1e3 ? v / 1e3 + 'k' : v}</text>`).join('') +
+    f.box.map((b, i) => { const y = i * 36 + 20; return `<text x="120" y="${y + 4}" text-anchor="end">${CL[i]}</text><line x1="${X(b[0])}" x2="${X(b[4])}" y1="${y}" y2="${y}" stroke="var(--s1)" stroke-width="2"/><rect x="${X(b[1])}" y="${y - 10}" width="${Math.max(2, X(b[3]) - X(b[1]))}" height="20" rx="3" fill="var(--s1)" fill-opacity=".35" stroke="var(--s1)"/><line x1="${X(b[2])}" x2="${X(b[2])}" y1="${y - 10}" y2="${y + 10}" stroke="var(--ink)" stroke-width="3"/><rect x="130" y="${y - 17}" width="780" height="34" fill="transparent" ${tipAttr(CL[i] + '\nP5 ' + fmt(b[0]) + ' · Q1 ' + fmt(b[1]) + '\nมัธยฐาน ' + fmt(b[2]) + '\nQ3 ' + fmt(b[3]) + ' · P95 ' + fmt(b[4]))}/>`; }).join(''));
+  $('boxtable').innerHTML = table(['คลาส', 'P5', 'Q1', 'มัธยฐาน', 'Q3', 'P95'], f.box.map((b, i) => [CL[i], ...b.map(fmt)]));
+}
+$('pick').onchange = e => box(e.target.value);
+$('pick').value = 'flow_duration'; box('flow_duration');
+
+const topOut = [...D.features].sort((a, b) => b.outPct - a.outPct).slice(0, 15);
+$('out').innerHTML = hbars(topOut.map(f => ({n: f.name, v: f.outPct, label: f.outPct.toFixed(1)})), '%');
+$('outtable').innerHTML = table(['ตัวแปร', ...CL.map(c => c + ' %'), 'มัธยฐาน', 'P99', 'สูงสุด', 'ความเบ้'], topOut.map(f => [f.name, ...f.outClass.map(v => v.toFixed(1)), fmt(f.median), fmt(f.p99), fmt(f.max), fmt(f.skew)]));
+$('iqr0').textContent = D.features.filter(f => f.iqr === 0).length;
+
+const P = D.features.length, cell = 12, off = 150;
+let cells = '';
+for (let a = 0; a < P; a++) {
+  cells += `<text x="${off - 5}" y="${a * cell + 10}" text-anchor="end" style="font-size:9px">${D.features[a].name}</text>`;
+  for (let b = 0; b < P; b++) { const r = D.corr[a][b]; cells += `<rect x="${off + b * cell}" y="${a * cell}" width="11" height="11" fill="color-mix(in oklab, var(${r >= 0 ? '--pos' : '--neg'}) ${Math.round(Math.min(1, Math.abs(r)) * 100)}%, var(--mid))" ${tipAttr(D.features[a].name + '\n' + D.features[b].name + '\nρ = ' + r.toFixed(3))}/>`; }
+}
+$('heat').innerHTML = svg(off + P * cell, P * cell, cells);
+$('hightable').innerHTML = table(['ตัวแปร A', 'ตัวแปร B', 'ρ'], D.high.map(h => [h[0], h[1], h[2].toFixed(4)]));
+const kept = [];
+for (let a = 0; a < P; a++) if (!kept.some(b => Math.abs(D.corr[a][b]) >= .95)) kept.push(a);
+$('nkeep').textContent = kept.length; $('ntot').textContent = P;
+
+$('mi').innerHTML = hbars([...D.features].sort((a, b) => b.mi - a.mi).slice(0, 15).map(f => ({n: f.name, v: f.mi, label: f.mi.toFixed(2)})), '%');
+
+document.addEventListener('mousemove', e => { const t = e.target.getAttribute && e.target.getAttribute('data-tip'), tip = $('tip');
+  if (!t) { tip.style.display = 'none'; return; }
+  tip.textContent = t; tip.style.display = 'block';
+  tip.style.left = Math.min(e.clientX + 12, innerWidth - tip.offsetWidth - 8) + 'px'; tip.style.top = (e.clientY + 14) + 'px'; });
+</script>
+</body>
+</html>

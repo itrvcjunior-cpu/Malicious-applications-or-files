@@ -1,0 +1,11 @@
+init_win_bytes_fwd|ขนาด TCP window เริ่มต้น ทิศไปข้างหน้า; ค่า -1 เดิม (โฟลว์ UDP) ถูกแทนด้วย 0 ให้ดู protocol ประกอบ
+init_win_bytes_bwd|ขนาด TCP window เริ่มต้น ทิศย้อนกลับ; ค่า -1 เดิมถูกแทนด้วย 0 ให้ดู has_bwd_window ประกอบ
+has_bwd_window|1 = มีค่า TCP window ฝั่งย้อนกลับ, 0 = ไม่มี (โฟลว์ UDP หรือไม่มีแพ็กเก็ตย้อนกลับ)
+
+## ชุดสำหรับโมเดลที่ไวต่อสเกล: `android_malware_model.csv`
+- แถวและลำดับเดียวกับ `android_malware.csv` ใช้กับ SVM, KNN, Neural Network
+- เพิ่มคอลัมน์ `has_bwd_window` (integer 0/1) ก่อน `label`
+- ใน `init_win_bytes_fwd` และ `init_win_bytes_bwd` แทน -1 ด้วย 0
+- ยังไม่ได้ปรับสเกล ให้ fit การปรับสเกลจากชุด train เท่านั้น
+- โมเดลแบบต้นไม้ใช้ `android_malware.csv` ได้เลย
+- พจนานุกรมแบบตาราง: `data_dictionary_model.csv`
